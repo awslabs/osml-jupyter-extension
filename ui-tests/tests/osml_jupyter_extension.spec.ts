@@ -1,23 +1,35 @@
 import { expect, test } from '@jupyterlab/galata';
 
-/**
- * Don't load JupyterLab webpage before running the tests.
- * This is required to ensure we capture all log messages.
- */
-test.use({ autoGoto: false });
+const PLUGIN_ID = 'osml-jupyter-extension:plugin';
 
-test('should emit an activation console message', async ({ page }) => {
-  const logs: string[] = [];
+const COMMANDS: Record<string, string> = {
+  'osml-jupyter-extension:openWithViewer': 'OversightML: Open',
+  'osml-jupyter-extension:addLayer': 'OversightML: Add Layer',
+  'osml-jupyter-extension:buildPyramid': 'OversightML: Build Pyramid'
+};
 
-  page.on('console', message => {
-    logs.push(message.text());
-  });
+test('should activate the plugin', async ({ page }) => {
+  const activated = await page.evaluate(
+    id => window.jupyterapp.isPluginActivated(id),
+    PLUGIN_ID
+  );
 
-  await page.goto();
+  expect(activated).toBe(true);
+});
 
-  expect(
-    logs.filter(
-      s => s === 'JupyterLab extension osml-jupyter-extension is activated!'
-    )
-  ).toHaveLength(1);
+test('should register the OversightML commands', async ({ page }) => {
+  const labels = await page.evaluate(
+    ids =>
+      Object.fromEntries(
+        ids.map(id => [
+          id,
+          window.jupyterapp.commands.hasCommand(id)
+            ? window.jupyterapp.commands.label(id)
+            : null
+        ])
+      ),
+    Object.keys(COMMANDS)
+  );
+
+  expect(labels).toEqual(COMMANDS);
 });

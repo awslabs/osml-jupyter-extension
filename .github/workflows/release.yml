@@ -3,17 +3,14 @@ name: release
 on:
   release:
     types: [published]
+  # Builds and publishes the branch or tag picked in "Use workflow from".
   workflow_dispatch:
-    inputs:
-      ref:
-        description: 'Git ref (tag, branch, or SHA) to build and publish'
-        required: true
-        default: 'v0.1.0'
 
 permissions:
   contents: read
 
 jobs:
+  # Builds, tests and packages github.ref. Publish uploads that exact package.
   jlpm:
     uses: ./.github/workflows/jlpm.yml
     secrets: inherit
@@ -27,18 +24,10 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v7
+      - name: Download Extension Packages
+        uses: actions/download-artifact@v8
         with:
-          ref: ${{ github.event.inputs.ref || github.ref }}
-          fetch-depth: '0'
-          lfs: 'true'
-
-      - name: JupyterLab Base Setup
-        uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
-
-      - name: Build Package
-        run: |
-          python -m pip install build
-          python -m build
+          name: extension-artifacts
+          path: dist
 
       - uses: pypa/gh-action-pypi-publish@v1.14.3
