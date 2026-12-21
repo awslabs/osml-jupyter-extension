@@ -19,8 +19,9 @@ jobs:
     - name: JupyterLab Base Setup
       uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
 
+    # jupyter-builder provides jlpm and the Rspack-based labextension build.
     - name: Install Dependencies
-      run: python -m pip install -U "jupyterlab>=4.0.0,<5"
+      run: python -m pip install -U "jupyter-builder>=1.2.0,<2"
 
     - name: Lint the Extension
       run: |
@@ -31,7 +32,8 @@ jobs:
     - name: Test Local Install
       run: |
         set -eux
-        python -m pip install .[test]
+        # JupyterLab is needed for labextension list and browser_check, not for the build.
+        python -m pip install .[test] "jupyterlab>=4.0.0,<5"
         jlpm run test
         jupyter labextension list
         jupyter labextension list 2>&1 | grep -ie "osml-jupyter-extension.*OK"

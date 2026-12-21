@@ -147,7 +147,7 @@ The kernel code is split into two files by concern: hand-maintained bootstrap **
 4. Write `src/kernel/kernel-payload.generated.py` with `_WHEEL_B64`, `_WHEEL_SHA256`, and `_VERSION`
 5. Clean up build artifacts (`dist/`, `*.egg-info`)
 
-At runtime `src/utils/kernelSetupCode.ts` imports both `.py` files as raw strings (webpack `raw-loader`) and concatenates them **payload-first** (`${payload}\n\n${bootstrap}`) so the bootstrap logic can read the payload's names.
+At runtime `src/utils/kernelSetupCode.ts` imports both `.py` files as raw strings (Rspack `asset/source` rule in `rspack.config.js`) and concatenates them **payload-first** (`${payload}\n\n${bootstrap}`) so the bootstrap logic can read the payload's names.
 
 **Runtime bootstrap sequence (executed in the kernel via `requestExecute`):**
 
