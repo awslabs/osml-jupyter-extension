@@ -92,7 +92,7 @@
         "@eslint/js": "^9.0.0",
         "@jupyter/builder": "^1.4.0",
         "@jupyter/eslint-plugin": "^1.4.0",
-        "@jupyterlab/testutils": "^4.4.0",
+        "@jupyterlab/testutils": "^4.7.0",
         "@types/jest": "^29.2.0",
         "@types/json-schema": "^7.0.11",
         "@types/react-addons-linked-state-mixin": "^0.14.22",
@@ -148,7 +148,6 @@
         "lib0": "0.2.111",
         "fast-xml-parser@npm:^4.2.5": "^5.12.1",
         "fflate@npm:0.7.4": "0.7.5",
-        "sanitize-html@npm:~2.12.1": "^2.18.0",
         "uuid@npm:^8.3.2": "^11.1.1",
         "node-gyp@npm:latest": "^13.2.0"
     },

@@ -3,12 +3,12 @@ name: jlpm
 on:
   workflow_call:
   workflow_dispatch:
-    
+
 permissions:
   contents: read
 
 jobs:
-  checkout:
+  build:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v7
@@ -38,4 +38,130 @@ jobs:
         jupyter labextension list
         jupyter labextension list 2>&1 | grep -ie "osml-jupyter-extension.*OK"
         python -m jupyterlab.browser_check
-        
+
+    - name: Package the Extension
+      run: |
+        set -eux
+        python -m pip install build
+        python -m build
+
+    - name: Upload Extension Packages
+      uses: actions/upload-artifact@v7
+      with:
+        name: extension-artifacts
+        path: dist/osml_jupyter_extension*
+        if-no-files-found: error
+
+  test_python:
+    name: Kernel tests
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        # The image fixtures in tests/python/fixtures are stored in Git LFS.
+        lfs: 'true'
+
+    - name: Install Python
+      uses: actions/setup-python@v7
+      with:
+        # Matches conda/osml-kernel-environment.yml.
+        python-version: '3.12'
+
+    - name: Install Dependencies
+      env:
+        # hatchling reads the kernel package version from this variable.
+        OSML_KERNEL_VERSION: '0.1.0'
+      run: |
+        set -eux
+        # Editable install so the tests and coverage run against src/kernel.
+        python -m pip install -e "./src/kernel[test]"
+
+    # Same command as `jlpm test:python`. Calling pytest directly avoids a full
+    # `jlpm install`, which Yarn needs before it will run any script.
+    - name: Run Kernel Tests
+      run: python -m pytest tests/python/ -v --tb=short --cov=src/kernel/aws/osml/jupyter
+
+  test_isolated:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+    - name: Install Python
+      uses: actions/setup-python@v7
+      with:
+        # Oldest version in pyproject.toml requires-python.
+        python-version: '3.11'
+        architecture: 'x64'
+
+    - uses: actions/download-artifact@v8
+      with:
+        name: extension-artifacts
+
+    - name: Install and Test
+      run: |
+        set -eux
+        # Remove NodeJS, twice to take care of system and locally installed node versions.
+        sudo rm -rf $(which node)
+        sudo rm -rf $(which node)
+
+        python -m pip install "jupyterlab>=4.0.0,<5" osml_jupyter_extension*.whl
+
+        jupyter labextension list
+        jupyter labextension list 2>&1 | grep -ie "osml-jupyter-extension.*OK"
+        python -m jupyterlab.browser_check --no-browser-test
+
+  integration-tests:
+    name: Integration tests
+    needs: build
+    runs-on: ubuntu-latest
+
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/pw-browsers
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: JupyterLab Base Setup
+      uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
+
+    - name: Download Extension Package
+      uses: actions/download-artifact@v8
+      with:
+        name: extension-artifacts
+
+    - name: Install the Extension
+      run: |
+        set -eux
+        python -m pip install "jupyterlab>=4.0.0,<5" osml_jupyter_extension*.whl
+
+    # ui-tests/yarn.lock is checked in, so the install stays immutable (unlike the template).
+    - name: Install Dependencies
+      working-directory: ui-tests
+      env:
+        PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+      run: jlpm install
+
+    - name: Set up Browser Cache
+      uses: actions/cache@v6
+      with:
+        path: |
+          ${{ github.workspace }}/pw-browsers
+        key: ${{ runner.os }}-${{ hashFiles('ui-tests/yarn.lock') }}
+
+    - name: Install Browser
+      working-directory: ui-tests
+      run: |
+        set -eux
+        jlpm playwright install chromium --only-shell
+
+    - name: Execute Integration Tests
+      working-directory: ui-tests
+      run: jlpm playwright test
+
+    - name: Upload Playwright Test Report
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: osml_jupyter_extension-playwright-tests
+        path: |
+          ui-tests/test-results
+          ui-tests/playwright-report
