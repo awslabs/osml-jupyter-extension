@@ -1,6 +1,6 @@
 # OSML Jupyter Extension
 
-[![Build Status](https://github.com/awslabs/osml-jupyter-extension/actions/workflows/build.yml/badge.svg)](https://github.com/awslabs/osml-jupyter-extension/actions/workflows/build.yml) [![Python Badge](https://img.shields.io/badge/python-3.9%2C%203.10%2C%203.11%2C%203.12%2C%203.13-blue)](https://img.shields.io/badge/python-3.9%2C%203.10%2C%203.11%2C%203.12%2C%203.13-blue) [![JupyterLab Badge](https://img.shields.io/badge/jupyterlab-4.0+-orange)](https://img.shields.io/badge/jupyterlab-4.0+-orange) [![GitHub License](https://img.shields.io/github/license/awslabs/osml-jupyter-extension?color=blue)](https://img.shields.io/github/license/awslabs/osml-jupyter-extension?color=blue) [![PyPI - Version](https://img.shields.io/pypi/v/osml-jupyter-extension)](https://img.shields.io/pypi/v/osml-jupyter-extension)
+[![Build Status](https://github.com/awslabs/osml-jupyter-extension/actions/workflows/build.yml/badge.svg)](https://github.com/awslabs/osml-jupyter-extension/actions/workflows/build.yml) [![Python Badge](https://img.shields.io/badge/python-3.11%2C%203.12%2C%203.13%2C%203.14-blue)](https://img.shields.io/badge/python-3.11%2C%203.12%2C%203.13%2C%203.14-blue) [![JupyterLab Badge](https://img.shields.io/badge/jupyterlab-4.0+-orange)](https://img.shields.io/badge/jupyterlab-4.0+-orange) [![GitHub License](https://img.shields.io/github/license/awslabs/osml-jupyter-extension?color=blue)](https://img.shields.io/github/license/awslabs/osml-jupyter-extension?color=blue) [![PyPI - Version](https://img.shields.io/pypi/v/osml-jupyter-extension)](https://img.shields.io/pypi/v/osml-jupyter-extension)
 
 A JupyterLab extension that provides interactive satellite imagery visualization and analysis capabilities using the OversightML (OSML) toolkit. This extension enables data scientists, researchers, and engineers to work with satellite imagery directly within the Jupyter Notebook ecosystem without switching to external GIS tools.
 
@@ -75,8 +75,10 @@ A summary of the extension's architecture and key design decisions can be found 
 
 ### Development Install
 
-For development work, clone the repository and set up the development environment. The `jlpm` command invokes the JupyterLab-provided,
-locked version of the yarn package manager. This project was setup following the conventions described in the
+For development work, clone the repository and set up the development environment. The extension is built with
+[jupyter-builder](https://github.com/jupyterlab/jupyter-builder) (Rspack), and the `jlpm` command invokes the locked
+version of the yarn package manager that ships with it (and with JupyterLab). This project follows the
+[JupyterLab extension template](https://github.com/jupyterlab/extension-template) and the conventions described in the
 [JupyterLab Develop Extensions](https://jupyterlab.readthedocs.io/en/stable/extension/extension_dev.html) documentation.
 
 ```bash
@@ -88,10 +90,13 @@ conda activate osml-jupyterlab-ext-dev
 jlpm install
 jlpm build
 
-# Install in development mode
-pip install -e "."
-jupyter labextension develop . --overwrite
+# Install in development mode and link the extension into JupyterLab
+pip install -e ".[dev]"
+jupyter-builder develop . --overwrite
 ```
+
+The `dev` extra installs JupyterLab and `jupyter-builder`. The conda environment already provides both, so outside conda
+`pip install -e ".[dev]"` in a virtual environment (with Node.js on the `PATH`) is enough to get started.
 
 ### Development Workflow
 
