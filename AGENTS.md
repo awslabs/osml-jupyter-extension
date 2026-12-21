@@ -2,20 +2,25 @@
 
 ## Dev environment tips
 
-- The build process follows the JupyterLab examples for packaging a prebuilt extension. Conda has been added to support complex dependencies like GDAL.
+- The build process follows the JupyterLab extension template for packaging a prebuilt extension, using `jupyter-builder` (Rspack). Conda has been added to support complex dependencies like GDAL.
 - Run `conda info` to check the active environment
-- Run `conda activate osml-juipyterlab-ext-dev` to switch to the dev environment if needed.
+- Run `conda activate osml-jupyterlab-ext-dev` to switch to the dev environment if needed.
 - Run `conda env create -f conda/osml-jupyterlab-ext-dev-environment.yml` to set up the dev environment.
 - Run `conda env create -f conda/osml-kernel-environment.yml` for the separate kernel environment
 - Always run `jlpm install && jlpm build` after a new environment setup
+- Run `pip install -e ".[dev]" && jupyter-builder develop . --overwrite` to link the extension into the dev JupyterLab
+- `.copier-answers.yml` records the extension template version; resync with `copier update` (see CONTRIBUTING.md)
 
 ## Build and test instructions
 
-- Run `jlpm build` to build the extension
-- Run `jlpm test:typescript` for frontend tests
+- Run `jlpm build` to build the extension (development mode); `jlpm build:prod` for a production build
+- Run `python -m build` to build the distributable wheel and sdist into `dist/`
+- Run `jlpm test` for frontend tests (`jlpm test:typescript` skips the TypeScript compile step)
 - Run `jlpm test:python` for backend kernel tests
-- Run `jlpm run lint` to enforce style checks. Some errors can be fixed automatically. Others will require intervention.
+- Run `jlpm run lint:check` to check style; `jlpm run lint` fixes what it can automatically. Others will require intervention.
+- Run the Playwright integration tests from `ui-tests/` (see `ui-tests/README.md`)
 - The kernel wheel bundling happens automatically during build but can be run manually with `python scripts/bundle-kernel.py`
+- Never hand-edit `yarn.lock`; after `jlpm install`, `git diff --exit-code yarn.lock` should be clean unless dependencies changed
 
 ## Technology Stack
 

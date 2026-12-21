@@ -40,6 +40,42 @@ GitHub provides additional document on [forking a repository](https://help.githu
 [creating a pull request](https://help.github.com/articles/creating-a-pull-request/).
 
 
+## Dependency maintenance
+
+Dependencies are kept current by Dependabot (`.github/dependabot.yml`):
+
+* Dependabot PRs are grouped and weekly. npm updates for the root and `ui-tests/` lockfiles arrive as one
+  security-update group and one minor/patch group, and GitHub Actions updates arrive as one group. Merge them once CI
+  passes.
+* Never hand-edit `yarn.lock`, and never push commits (including bot commits) onto Dependabot branches. Dependabot
+  stops rebasing a PR once someone else has committed to it. Use `@dependabot rebase` or `@dependabot recreate`
+  instead.
+* To fix a vulnerable transitive dependency, prefer `jlpm up -R <package>` over adding an entry to `resolutions` in
+  `package.json`. Only add a resolution when no compatible upstream release allows the fixed version, and remove it
+  once one does.
+* `package.json` and `ui-tests/package.json` pin `packageManager` to the Yarn version bundled with `jlpm`. When
+  JupyterLab or `jupyter-builder` changes its bundled Yarn version (check `jlpm --version`), bump both
+  `packageManager` pins and regenerate the lockfiles in the same PR. Otherwise Dependabot rewrites the lockfiles with
+  a different Yarn version.
+* CI installs with an immutable lockfile, so run `jlpm install` and commit the resulting `yarn.lock` whenever you
+  change dependencies.
+
+## Extension template updates
+
+This project was generated from the [JupyterLab extension template](https://github.com/jupyterlab/extension-template).
+`.copier-answers.yml` records the template version it was last synced with. To pull in template changes, run
+[copier](https://copier.readthedocs.io/) on a clean working tree:
+
+```bash
+pip install copier jinja2-time
+copier update --trust --conflict inline
+```
+
+Pass `--vcs-ref <tag or commit>` to sync to a specific template version. Copier refuses to move to an older version, so
+when `.copier-answers.yml` already points past the latest template tag, use `--vcs-ref HEAD` or wait for the next tag.
+Review the resulting diff and keep the project-specific parts (kernel bundling, `conda/`, `docs/`, `scripts/`, the
+`resolutions` and the CI workflows that differ from the template). Do not edit `.copier-answers.yml` by hand.
+
 ## Finding contributions to work on
 Looking at the existing issues is a great way to find something to contribute on. As our projects, by default, use the default GitHub issue labels (enhancement/bug/duplicate/help wanted/invalid/question/wontfix), looking at any 'help wanted' issues is a great place to start.
 

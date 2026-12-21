@@ -1,0 +1,17 @@
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: v4.7.0-2-g9215f5f
+_src_path: https://github.com/jupyterlab/extension-template
+advanced: false
+author_email: aws-osml-admin@amazon.com
+author_name: Amazon Web Services
+has_ai_rules: false
+has_binder: false
+has_settings: true
+kind: frontend
+labextension_name: osml-jupyter-extension
+project_short_description: A JupyterLab extension to work with satellite imagery using
+    OversightML.
+python_name: osml_jupyter_extension
+repository: https://github.com/awslabs/osml-jupyter-extension.git
+test: true
+
