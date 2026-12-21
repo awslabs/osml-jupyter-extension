@@ -2,6 +2,8 @@
 import eslint from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
+import globals from 'globals';
+import jupyterPlugin from '@jupyter/eslint-plugin';
 
 export default tseslint.config(
   // Global ignores (replaces eslintIgnore)
@@ -16,18 +18,30 @@ export default tseslint.config(
       'ui-tests/**',
       'lib/**',
       'osml_jupyter_extension/**',
-      'dev-jupyter-workspace/**'
+      'dev-jupyter-workspace/**',
+      '.venv/**'
     ]
   },
 
   // Base configs
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
+  {
+    plugins: {
+      jupyter: jupyterPlugin
+    }
+  },
+  jupyterPlugin.configs.recommended,
 
   // TypeScript source files
   {
     files: ['**/*.ts', '**/*.tsx'],
     languageOptions: {
+      globals: {
+        ...globals.browser,
+        ...globals.es2015,
+        ...globals.node
+      },
       parser: tseslint.parser,
       parserOptions: {
         project: 'tsconfig.json',
@@ -75,12 +89,7 @@ export default tseslint.config(
   {
     files: ['*.config.js', '*.config.cjs'],
     languageOptions: {
-      globals: {
-        module: 'readonly',
-        require: 'readonly',
-        __dirname: 'readonly',
-        process: 'readonly'
-      },
+      globals: globals.node,
       sourceType: 'commonjs'
     },
     rules: {

@@ -1,10 +1,10 @@
 module.exports = {
   module: {
     rules: [
-      // Add rule to handle Python files as raw text
+      // Import the bundled kernel Python sources as raw strings
       {
         test: /\.py$/,
-        use: 'raw-loader'
+        type: 'asset/source'
       }
     ]
   }
